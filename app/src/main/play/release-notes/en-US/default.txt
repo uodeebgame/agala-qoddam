@@ -1,0 +1,1 @@
+Initial release of Agala Qoddam featuring 120+ solver-verified offline traffic puzzles across 6 Cairo districts.

@@ -1,0 +1,6 @@
+{
+  "name": "عجلة قدام",
+  "description": "لعبة ألغاز مرورية مصرية - حرّك العربيات وافتح طريق الإسعاف بدون نت.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

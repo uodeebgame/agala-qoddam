@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">عجلة قدام</string>
+    <string name="btn_play_now">شغّل التربو</string>
+    <string name="btn_resume_level">كمّل المشوار</string>
+    <string name="btn_undo">ارجع خطوة</string>
+    <string name="btn_reset">ظبّط الكادر</string>
+    <string name="btn_hint">فكرة معلم</string>
+    <string name="btn_settings">الضبط والصوت</string>
+    <string name="btn_levels">اختار مشوار</string>
+    <string name="btn_next_level">اللفة الجاية</string>
+    <string name="btn_back_to_map">خريطة البلد</string>
+    <string name="btn_resume">كمّل مشوارك</string>
+    <string name="hint_free_label">فكرة معلم (١)</string>
+    <string name="hint_turbo_label">فكرة تيربو (+١)</string>
+    <string name="hint_loading_label">بيجهّز…</string>
+    <string name="hint_offline_label">عايز نت</string>
+    <string name="deadlock_title">السكة متقفّلة من كل ناحية!</string>
+    <string name="deadlock_subtitle">ارجع خطوة أو ظبّط الكادر من الأول</string>
+    <string name="tutorial_slide_tip">اسحب التاكسي في مساره عشان تفتح السكة للإسعاف</string>
+    <string name="tutorial_conditional_tip">فضّي الخانة المنوّرة الأول عشان عربية الفول تتحرك</string>
+    <string name="victory_rewind_offer">لفّ لورا حركتين (٣ نجوم)</string>
+    <string name="privacy_manage">إعدادات الخصوصية</string>
+    <string name="remove_ads_title">وضع السكة المفتوحة</string>
+    <string name="vip_purchase_cta">فتح الوضع المميز</string>
+    <string name="vip_restore_cta">استعادة المشتريات</string>
+</resources>
