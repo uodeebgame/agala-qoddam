@@ -47,10 +47,10 @@
             android:name="firebase_crashlytics_collection_enabled"
             android:value="false" />
 
-        <!-- Official Google Mobile Ads Test App ID; replace via release cutover before production -->
+        <!-- AdMob app id: the live id in release, Google's test id in debug (see build.gradle.kts) -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-3940256099942544~3347511713" />
+            android:value="${admobAppId}" />
 
         <activity
             android:name=".MainActivity"

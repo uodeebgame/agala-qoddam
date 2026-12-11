@@ -64,14 +64,18 @@ import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Swipe
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -84,6 +88,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -135,9 +140,11 @@ import com.egyphs.agalaqoddam.ui.theme.AgalaDanger
 import com.egyphs.agalaqoddam.ui.theme.AgalaInk
 import com.egyphs.agalaqoddam.ui.theme.AgalaMutedInk
 import com.egyphs.agalaqoddam.ui.theme.AgalaPaper
+import com.egyphs.agalaqoddam.ui.theme.AgalaPaperVariant
 import com.egyphs.agalaqoddam.ui.theme.AgalaPrimary
 import com.egyphs.agalaqoddam.ui.theme.AgalaPrimaryDark
 import com.egyphs.agalaqoddam.ui.theme.AgalaSuccess
+import kotlinx.coroutines.launch
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -359,6 +366,8 @@ fun GameplayScreen(
 ) {
     val context = LocalContext.current
     val activity = LocalActivity.current
+    val snackbarHostState = remember { SnackbarHostState() }
+    val coroutineScope = rememberCoroutineScope()
     val district = LevelGenerator.districtForIndex(state.activeLevel.districtIndex)
     val streetProfile = remember(state.activeLevel.districtIndex) {
         StreetCalibration.profileForDistrict(state.activeLevel.districtIndex)
@@ -535,6 +544,17 @@ fun GameplayScreen(
 
             // Guided Onboarding Banner
             AnimatedVisibility(visible = !state.isLevelLoading && state.levelLoadError == null && (state.showTutorialSlide || state.showTutorialConditional)) {
+                // The arrow slides back and forth inside the existing strip: a drag hint, not an overlay.
+                val tutorialTransition = rememberInfiniteTransition(label = "tutorial_drag_demo")
+                val arrowShiftDp by tutorialTransition.animateFloat(
+                    initialValue = -8f,
+                    targetValue = 8f,
+                    animationSpec = infiniteRepeatable(
+                        animation = tween(durationMillis = 750, easing = FastOutSlowInEasing),
+                        repeatMode = RepeatMode.Reverse
+                    ),
+                    label = "tutorial_arrow_shift"
+                )
                 Surface(
                     shape = RoundedCornerShape(14.dp),
                     color = Color(0xFFFEF3C7),
@@ -562,8 +582,22 @@ fun GameplayScreen(
                             },
                             style = MaterialTheme.typography.bodyMedium,
                             color = AgalaInk,
-                            fontWeight = FontWeight.Medium
+                            fontWeight = FontWeight.Medium,
+                            modifier = Modifier.weight(1f)
                         )
+                        Box(
+                            modifier = Modifier.width(38.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                                contentDescription = null,
+                                tint = AgalaAccentDark,
+                                modifier = Modifier
+                                    .size(22.dp)
+                                    .offset(x = arrowShiftDp.dp)
+                            )
+                        }
                     }
                 }
             }
@@ -1344,8 +1378,8 @@ fun GameplayScreen(
                             else -> "فكرة معلم"
                         }
                         hintButtonState == RewardButtonState.AD_READY -> "فكرة تيربو"
-                        hintButtonState == RewardButtonState.AD_LOADING -> "بيجهّز…"
-                        else -> "عايز نت"
+                        hintButtonState == RewardButtonState.AD_LOADING -> "بيجهّز الإعلان…"
+                        else -> "مفيش إعلان دلوقتي"
                     }
                     val hintOffline = hintButtonState == RewardButtonState.OFFLINE_OR_NO_FILL
 
@@ -1443,8 +1477,13 @@ fun GameplayScreen(
                                             )
                                         }
                                     }
-                                    RewardButtonState.AD_LOADING, RewardButtonState.OFFLINE_OR_NO_FILL -> {
+                                    RewardButtonState.AD_LOADING -> Unit
+                                    RewardButtonState.OFFLINE_OR_NO_FILL -> {
                                         adManager.preloadRewarded(context)
+                                        coroutineScope.launch {
+                                            snackbarHostState.currentSnackbarData?.dismiss()
+                                            snackbarHostState.showSnackbar("مفيش إعلان متاح دلوقتي، جرّب تاني بعد شوية")
+                                        }
                                     }
                                 }
                             },
@@ -1452,26 +1491,34 @@ fun GameplayScreen(
                                 !state.isSolvingHint &&
                                 !state.isLevelLoading &&
                                 state.levelLoadError == null,
-                            faceColor = if (hintOffline) AgalaMutedInk else AgalaAccent,
-                            faceHighlightColor = if (hintOffline) AgalaMutedInk else Color(0xFFFBBF24),
-                            bevelColor = if (hintOffline) Color(0xFF3E4652) else AgalaAccentDark,
-                            borderColor = Color.White.copy(alpha = 0.55f),
-                            contentColor = if (hintOffline) Color.White else AgalaInk,
+                            faceColor = if (hintOffline) AgalaPaperVariant else AgalaAccent,
+                            faceHighlightColor = if (hintOffline) AgalaPaperVariant else Color(0xFFFBBF24),
+                            bevelColor = if (hintOffline) Color(0xFFD5CCB9) else AgalaAccentDark,
+                            borderColor = if (hintOffline) Color(0xFFC5BCA9) else Color.White.copy(alpha = 0.55f),
+                            contentColor = if (hintOffline) AgalaMutedInk else AgalaInk,
                             cornerRadius = 16.dp,
                             contentPadding = PaddingValues(horizontal = btnInnerPadH, vertical = 10.dp),
                             modifier = modifier.testTag("hint_button")
                         ) {
-                            Icon(
-                                imageVector = if (hintButtonState == RewardButtonState.AD_READY) Icons.Filled.Bolt else Icons.Filled.Lightbulb,
-                                contentDescription = "فكرة معلم",
-                                modifier = Modifier.size(17.dp)
-                            )
+                            if (hintButtonState == RewardButtonState.AD_LOADING) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(16.dp),
+                                    strokeWidth = 2.dp,
+                                    color = LocalContentColor.current
+                                )
+                            } else {
+                                Icon(
+                                    imageVector = if (hintButtonState == RewardButtonState.AD_READY) Icons.Filled.Bolt else Icons.Filled.Lightbulb,
+                                    contentDescription = hintLabel,
+                                    modifier = Modifier.size(17.dp)
+                                )
+                            }
                             Spacer(modifier = Modifier.width(4.dp))
                             ResponsiveButtonLabel(
                                 text = hintLabel,
                                 style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.Black,
-                                minFontSizeSp = 10f
+                                fontWeight = if (hintOffline) FontWeight.Bold else FontWeight.Black,
+                                minFontSizeSp = 9f
                             )
                         }
                     }
@@ -1500,6 +1547,15 @@ fun GameplayScreen(
                 }
             }
         }
+
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .windowInsetsPadding(WindowInsets.safeDrawing)
+                .padding(horizontal = 16.dp, vertical = 82.dp)
+                .testTag("gameplay_snackbar")
+        )
     }
 }
 

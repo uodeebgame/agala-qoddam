@@ -9,6 +9,18 @@ plugins {
   alias(libs.plugins.triplet.play)
 }
 
+// AdMob ids: Google's test ids in debug, the live ids in release.
+// The live ids can be overridden with -PADMOB_PROD_* gradle properties.
+val admobTestAppId = "ca-app-pub-3940256099942544~3347511713"
+val admobTestRewardedId = "ca-app-pub-3940256099942544/5224354917"
+val admobTestInterstitialId = "ca-app-pub-3940256099942544/1033173712"
+val admobTestBannerId = "ca-app-pub-3940256099942544/9214589741"
+
+val admobProdAppId = (findProperty("ADMOB_PROD_APP_ID") as String?) ?: "ca-app-pub-4489770480754566~2448078556"
+val admobProdRewardedId = (findProperty("ADMOB_PROD_REWARDED_ID") as String?) ?: "ca-app-pub-4489770480754566/7135833415"
+val admobProdInterstitialId = (findProperty("ADMOB_PROD_INTERSTITIAL_ID") as String?) ?: "ca-app-pub-4489770480754566/5180908865"
+val admobProdBannerId = (findProperty("ADMOB_PROD_BANNER_ID") as String?) ?: "ca-app-pub-4489770480754566/8826967843"
+
 android {
   namespace = "com.egyphs.agalaqoddam"
   compileSdk { version = release(36) { minorApiLevel = 1 } }
@@ -17,10 +29,19 @@ android {
     applicationId = "com.egyphs.agalaqoddam"
     minSdk = 24
     targetSdk = 36
-    versionCode = 1
+    versionCode = 2
     versionName = "1.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+    buildConfigField("String", "ADMOB_TEST_APP_ID", "\"$admobTestAppId\"")
+    buildConfigField("String", "ADMOB_TEST_REWARDED_ID", "\"$admobTestRewardedId\"")
+    buildConfigField("String", "ADMOB_TEST_INTERSTITIAL_ID", "\"$admobTestInterstitialId\"")
+    buildConfigField("String", "ADMOB_TEST_BANNER_ID", "\"$admobTestBannerId\"")
+    buildConfigField("String", "ADMOB_PROD_APP_ID", "\"$admobProdAppId\"")
+    buildConfigField("String", "ADMOB_PROD_REWARDED_ID", "\"$admobProdRewardedId\"")
+    buildConfigField("String", "ADMOB_PROD_INTERSTITIAL_ID", "\"$admobProdInterstitialId\"")
+    buildConfigField("String", "ADMOB_PROD_BANNER_ID", "\"$admobProdBannerId\"")
   }
 
   // Do not remove or modify these signingConfigs. They are necessary for building, installing,
@@ -49,11 +70,15 @@ android {
       // Do not remove or modify this signingConfig assignment. It is necessary for Android apps in
       // AI Studio.
       signingConfig = signingConfigs.getByName("release")
+      buildConfigField("boolean", "IS_PRODUCTION", "true")
+      manifestPlaceholders["admobAppId"] = admobProdAppId
     }
     debug {
       // Do not remove or modify this signingConfig assignment. It is necessary for Android apps in
       // AI Studio.
       signingConfig = signingConfigs.getByName("debugConfig")
+      buildConfigField("boolean", "IS_PRODUCTION", "false")
+      manifestPlaceholders["admobAppId"] = admobTestAppId
     }
   }
   compileOptions {

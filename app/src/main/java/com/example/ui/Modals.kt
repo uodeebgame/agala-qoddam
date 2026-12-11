@@ -37,6 +37,7 @@ import androidx.compose.material.icons.filled.PrivacyTip
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material.icons.outlined.StarOutline
@@ -297,31 +298,34 @@ fun LevelResultModal(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 // Next Level CTA: completely unobstructed (zero automatic post-round video ads)
-                TactileGameButton(
-                    onClick = {
-                        if (isNavigating) return@TactileGameButton
-                        isNavigating = true
-                        onNextLevel()
-                    },
-                    enabled = !isNavigating,
-                    faceColor = AgalaPrimary,
-                    faceHighlightColor = Color(0xFF14B8A6),
-                    bevelColor = AgalaPrimaryDark,
-                    contentColor = Color.White,
-                    cornerRadius = 16.dp,
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("next_level_button")
-                ) {
-                    Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(20.dp))
-                    Spacer(modifier = Modifier.size(6.dp))
-                    ResponsiveButtonLabel(
-                        text = "اللفة الجاية",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.ExtraBold,
-                        minFontSizeSp = 12f
-                    )
+                // Hidden when the next level is not unlocked yet, so it can never jump a locked level.
+                if (state.activeLevel.levelNumber + 1 <= state.saveData.highestUnlockedLevel) {
+                    TactileGameButton(
+                        onClick = {
+                            if (isNavigating) return@TactileGameButton
+                            isNavigating = true
+                            onNextLevel()
+                        },
+                        enabled = !isNavigating,
+                        faceColor = AgalaPrimary,
+                        faceHighlightColor = Color(0xFF14B8A6),
+                        bevelColor = AgalaPrimaryDark,
+                        contentColor = Color.White,
+                        cornerRadius = 16.dp,
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("next_level_button")
+                    ) {
+                        Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(20.dp))
+                        Spacer(modifier = Modifier.size(6.dp))
+                        ResponsiveButtonLabel(
+                            text = "اللفة الجاية",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.ExtraBold,
+                            minFontSizeSp = 12f
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(10.dp))
@@ -387,6 +391,31 @@ fun LevelResultModal(
                             minFontSizeSp = 10.5f
                         )
                     }
+                }
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                TactileGameButton(
+                    onClick = { shareGame(activity) },
+                    faceColor = Color.White,
+                    faceHighlightColor = Color.White,
+                    bevelColor = AgalaBevelNeutral,
+                    borderColor = AgalaPrimary.copy(alpha = 0.45f),
+                    contentColor = AgalaPrimaryDark,
+                    cornerRadius = 15.dp,
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("result_share_button")
+                ) {
+                    Icon(Icons.Filled.Share, contentDescription = "شارك اللعبة", modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.size(6.dp))
+                    ResponsiveButtonLabel(
+                        text = "شارك اللعبة",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        minFontSizeSp = 10.5f
+                    )
                 }
             }
         }

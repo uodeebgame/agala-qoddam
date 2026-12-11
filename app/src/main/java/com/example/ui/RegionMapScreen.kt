@@ -1,5 +1,6 @@
 package com.egyphs.agalaqoddam.ui
 
+import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -28,6 +29,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -45,6 +47,7 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Route
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -98,6 +101,7 @@ fun RegionMapScreen(
     onOpenDistrict: (Int) -> Unit,
     onOpenSettings: () -> Unit
 ) {
+    val activity = LocalActivity.current
     val totalStars = state.saveData.starsByLevel.values.sum()
     val maxStars = LevelGenerator.CAMPAIGN_TOTAL_LEVELS * 3
     val currentActiveDistrictIdx = ((state.saveData.highestUnlockedLevel - 1) / LevelGenerator.LEVELS_PER_DISTRICT)
@@ -162,83 +166,52 @@ fun RegionMapScreen(
                 .windowInsetsPadding(WindowInsets.safeDrawing)
                 .padding(bottom = 8.dp)
         ) {
-            // Top bar with logo, stars, and settings (responsive across <360dp, phones, and tablets)
-            Row(
+            // Top bar with logo, stars, share action, and settings (responsive across <360dp, phones, and tablets)
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = outerPadH, vertical = if (isCompact) 8.dp else 10.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(if (isCompact) 8.dp else 10.dp),
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = Color(0xFF108D87),
-                        border = BorderStroke(1.5.dp, Color.White.copy(alpha = 0.6f)),
-                        shadowElevation = 4.dp
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(if (isCompact) 8.dp else 10.dp),
+                        modifier = Modifier.weight(1f)
                     ) {
-                        Image(
-                            painter = painterResource(id = R.drawable.img_app_logo_fg),
-                            contentDescription = "شعار عجلة قدام",
-                            modifier = Modifier
-                                .size(if (isCompact) 44.dp else 50.dp)
-                                .padding(3.dp)
-                        )
-                    }
-                    Column(modifier = Modifier.weight(1f)) {
-                        ResponsiveButtonLabel(
-                            text = "عجلة قدام",
-                            style = if (isCompact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.Black,
-                            color = AgalaInk,
-                            textAlign = null,
-                            minFontSizeSp = 15f
-                        )
-                        Text(
-                            text = "مسار الإسعاف عبر معالم مصر",
-                            style = if (isCompact) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium,
-                            color = AgalaMutedInk,
-                            maxLines = 1,
-                            softWrap = false,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = Color(0xFFFEF3C7),
-                        border = BorderStroke(1.5.dp, AgalaAccent.copy(alpha = 0.72f)),
-                        shadowElevation = 3.dp
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(
-                                horizontal = if (isCompact) 8.dp else 11.dp,
-                                vertical = if (isCompact) 7.dp else 9.dp
-                            ),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = Color(0xFF108D87),
+                            border = BorderStroke(1.5.dp, Color.White.copy(alpha = 0.6f)),
+                            shadowElevation = 4.dp
                         ) {
-                            Icon(
-                                imageVector = Icons.Filled.Star,
-                                contentDescription = "مجموع النجوم",
-                                tint = AgalaAccent,
-                                modifier = Modifier.size(if (isCompact) 16.dp else 18.dp)
+                            Image(
+                                painter = painterResource(id = R.drawable.img_app_logo_fg),
+                                contentDescription = "شعار عجلة قدام",
+                                modifier = Modifier
+                                    .size(if (isCompact) 44.dp else 50.dp)
+                                    .padding(3.dp)
+                            )
+                        }
+                        Column(modifier = Modifier.weight(1f)) {
+                            ResponsiveButtonLabel(
+                                text = "عجلة قدام",
+                                style = if (isCompact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineSmall,
+                                fontWeight = FontWeight.Black,
+                                color = AgalaInk,
+                                textAlign = null,
+                                minFontSizeSp = 15f
                             )
                             ResponsiveButtonLabel(
-                                text = "${ArabicNumerals.format(totalStars)}/${ArabicNumerals.format(maxStars)}",
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = AgalaInk,
-                                minFontSizeSp = 10.5f
+                                text = "مسار الإسعاف عبر معالم مصر",
+                                style = if (isCompact) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium,
+                                color = AgalaMutedInk,
+                                textAlign = null,
+                                minFontSizeSp = 9.5f
                             )
                         }
                     }
@@ -255,6 +228,77 @@ fun RegionMapScreen(
                             contentDescription = "الإعدادات",
                             tint = AgalaInk
                         )
+                    }
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = Color(0xFFFEF3C7),
+                        border = BorderStroke(1.5.dp, AgalaAccent.copy(alpha = 0.72f)),
+                        shadowElevation = 3.dp,
+                        modifier = Modifier.heightIn(min = 48.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(
+                                horizontal = if (isCompact) 10.dp else 12.dp,
+                                vertical = 10.dp
+                            ),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Star,
+                                contentDescription = "مجموع النجوم",
+                                tint = AgalaAccent,
+                                modifier = Modifier.size(if (isCompact) 17.dp else 19.dp)
+                            )
+                            ResponsiveButtonLabel(
+                                text = "${ArabicNumerals.format(totalStars)}/${ArabicNumerals.format(maxStars)}",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = AgalaInk,
+                                minFontSizeSp = 10.5f
+                            )
+                        }
+                    }
+
+                    Surface(
+                        onClick = { shareGame(activity) },
+                        shape = RoundedCornerShape(14.dp),
+                        color = Color.White,
+                        border = BorderStroke(1.5.dp, AgalaPrimary.copy(alpha = 0.45f)),
+                        shadowElevation = 3.dp,
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag("map_share_button")
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(
+                                horizontal = if (isCompact) 10.dp else 14.dp,
+                                vertical = 10.dp
+                            ),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Share,
+                                contentDescription = "شارك اللعبة",
+                                tint = AgalaPrimary,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            ResponsiveButtonLabel(
+                                text = "شارك اللعبة",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = AgalaPrimaryDark,
+                                minFontSizeSp = 10.5f
+                            )
+                        }
                     }
                 }
             }
@@ -317,11 +361,12 @@ fun RegionMapScreen(
                     )
                     ResponsiveButtonLabel(
                         text = "طريق الرحلة المصرية (١٢٠+ مستوى)",
-                        style = if (isCompact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge,
+                        style = if (isCompact) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = AgalaInk,
                         textAlign = null,
-                        minFontSizeSp = 12f
+                        minFontSizeSp = 8.5f,
+                        modifier = Modifier.weight(1f)
                     )
                 }
                 Surface(
@@ -333,8 +378,8 @@ fun RegionMapScreen(
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                         color = AgalaPrimary,
-                        minFontSizeSp = 10.5f,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                        minFontSizeSp = 9.5f,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                     )
                 }
             }
@@ -668,20 +713,23 @@ private fun DistrictCard(
             }
 
             Column(modifier = Modifier.weight(1f)) {
+                ResponsiveButtonLabel(
+                    text = district.nameAr,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = if (isUnlocked) AgalaInk else AgalaMutedInk,
+                    textAlign = null,
+                    minFontSizeSp = 9.5f,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(modifier = Modifier.height(3.dp))
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    ResponsiveButtonLabel(
-                        text = district.nameAr,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = if (isUnlocked) AgalaInk else AgalaMutedInk,
-                        textAlign = null,
-                        minFontSizeSp = 12f,
-                        modifier = Modifier.weight(1f)
-                    )
                     Surface(
                         shape = RoundedCornerShape(99.dp),
                         color = if (isUnlocked) accentColor.copy(alpha = 0.12f) else AgalaPaperVariant
@@ -691,25 +739,23 @@ private fun DistrictCard(
                             style = MaterialTheme.typography.labelSmall,
                             color = if (isUnlocked) accentColor else AgalaMutedInk,
                             fontWeight = FontWeight.Bold,
-                            minFontSizeSp = 9.5f,
+                            minFontSizeSp = 8.5f,
                             modifier = Modifier.padding(
                                 horizontal = if (isCompact) 6.dp else 8.dp,
                                 vertical = 3.dp
                             )
                         )
                     }
-                }
-
-                if (district.landmarkAr.isNotEmpty()) {
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = district.landmarkAr,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = AgalaMutedInk,
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                    if (district.landmarkAr.isNotEmpty()) {
+                        ResponsiveButtonLabel(
+                            text = district.landmarkAr,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = AgalaMutedInk,
+                            textAlign = null,
+                            minFontSizeSp = 8.5f,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(6.dp))
@@ -736,13 +782,13 @@ private fun DistrictCard(
                             isCurrent -> "المحطة الحالية • اضغط للعب"
                             isCompleted -> "مكتمل • أعد للـ ٣ نجوم"
                             isUnlocked -> "اضغط لاختيار المستوى"
-                            else -> "يفتح عند المستوى ${ArabicNumerals.format(startLevel)}"
+                            else -> "كمّل المشوار اللي قبله عشان تفتح"
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = if (isCurrent) accentColor else AgalaMutedInk,
                         fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal,
                         textAlign = null,
-                        minFontSizeSp = 10f,
+                        minFontSizeSp = 9.5f,
                         modifier = Modifier.weight(1f)
                     )
                     Row(

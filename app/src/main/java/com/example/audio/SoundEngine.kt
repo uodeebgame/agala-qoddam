@@ -129,6 +129,9 @@ class SoundEngine(context: Context) {
     @Volatile private var voiceDuckResetJob: Job? = null
     private val lastVoicePlayedAtMs = AtomicLong(0L)
     private val voiceSessionCounter = AtomicLong(0L)
+    @Volatile private var lastWinAtMs: Long = 0L
+    @Volatile private var lastHintAtMs: Long = 0L
+    @Volatile private var brandAssetNames: Set<String>? = null
 
     private val focusListener = AudioManager.OnAudioFocusChangeListener { focusChange ->
         when (focusChange) {
@@ -333,9 +336,13 @@ class SoundEngine(context: Context) {
 
     fun playUndoSwoosh() = playCue(SfxCue.UNDO)
 
-    fun playHintSparkle() = playCue(SfxCue.HINT)
+    fun playHintSparkle() {
+        lastHintAtMs = System.currentTimeMillis()
+        playCue(SfxCue.HINT)
+    }
 
     fun playWinStinger() {
+        lastWinAtMs = System.currentTimeMillis()
         triggerCelebrationDuck()
         playCue(SfxCue.WIN)
     }
@@ -381,6 +388,51 @@ class SoundEngine(context: Context) {
             }
         }
         return true
+    }
+
+    /**
+     * The brand line «عجلة قدام يا اسطي», read from app/src/main/assets/voices/voice_agala_N.mp3
+     * (or .ogg). It shares the single voice player with the collision clips, so the two can never
+     * talk over each other, and it stays silent around a win or a hint. Returns false when the
+     * clip is not bundled yet, so the caller falls back to the normal reaction line.
+     */
+    fun playBrandVoice(clipIndex: Int): Boolean {
+        if (!voicesEnabled || isAdPlaying || !isAppForeground) return false
+        if (isCelebrationDucked) return false
+        val now = System.currentTimeMillis()
+        if (lastWinAtMs > 0L && (now - lastWinAtMs) < BRAND_WIN_SILENCE_MS) return false
+        if (lastHintAtMs > 0L && (now - lastHintAtMs) < BRAND_HINT_SILENCE_MS) return false
+        val assetName = brandVoiceAssetName(clipIndex) ?: return false
+
+        val sessionId = voiceSessionCounter.incrementAndGet()
+        scope.launch(Dispatchers.IO) {
+            try {
+                if (!voicesEnabled || isAdPlaying || !isAppForeground) return@launch
+                var played = false
+                appContext.assets.openFd(assetName).use { afd ->
+                    played = afd.length > 44L && playVoiceFromFd(afd, sessionId)
+                }
+                if (!played) setVoiceDucking(false)
+            } catch (t: Throwable) {
+                Log.w(TAG, "Brand voice playback skipped: " + t.message)
+                setVoiceDucking(false)
+            }
+        }
+        return true
+    }
+
+    private fun brandVoiceAssetName(clipIndex: Int): String? {
+        val names = brandAssetNames ?: try {
+            (appContext.assets.list("voices")?.toSet() ?: emptySet<String>()).also { brandAssetNames = it }
+        } catch (_: Throwable) {
+            emptySet<String>()
+        }
+        val base = "voice_agala_" + (clipIndex + 1)
+        val fileName = names.firstOrNull { it == base + ".mp3" }
+            ?: names.firstOrNull { it == base + ".ogg" }
+            ?: return null
+        // assets.list() returns bare names, but openFd() needs the path relative to assets/.
+        return "voices/" + fileName
     }
 
     private fun playBundledVoiceAsset(clipIndex: Int, sessionId: Long): Boolean {
@@ -1248,6 +1300,12 @@ class SoundEngine(context: Context) {
     companion object {
         private const val TAG = "SoundEngine"
         const val VOICE_COOLDOWN_MS = 2_200L
+
+        /** Quiet window kept after the win stinger so the brand line never lands on top of it. */
+        private const val BRAND_WIN_SILENCE_MS = 3_000L
+
+        /** Quiet window kept after the hint sparkle, so the brand line never steps on the hint. */
+        private const val BRAND_HINT_SILENCE_MS = 1_600L
 
         data class MixLevels(
             val musicGain: Float,

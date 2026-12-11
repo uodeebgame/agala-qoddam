@@ -1,5 +1,8 @@
 package com.egyphs.agalaqoddam.ui
 
+import android.app.Activity
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -190,12 +193,26 @@ fun ResponsiveButtonLabel(
         softWrap = false,
         overflow = TextOverflow.Ellipsis,
         onTextLayout = { result ->
-            if (result.didOverflowWidth && currentSp > minFontSizeSp) {
+            if ((result.hasVisualOverflow || result.didOverflowWidth) && currentSp > minFontSizeSp) {
                 currentSp = (currentSp - 0.75f).coerceAtLeast(minFontSizeSp)
             }
         },
         modifier = modifier
     )
+}
+
+fun shareGame(activity: Activity?) {
+    if (activity == null) return
+    val shareText = "جرّب لعبة عجلة قدام! حرّك العربيات وافتح طريق الإسعاف في شوارع مصر:\nhttps://play.google.com/store/apps/details?id=com.egyphs.agalaqoddam"
+    val sendIntent = Intent(Intent.ACTION_SEND).apply {
+        type = "text/plain"
+        putExtra(Intent.EXTRA_TEXT, shareText)
+    }
+    val chooser = Intent.createChooser(sendIntent, "شارك اللعبة")
+    try {
+        activity.startActivity(chooser)
+    } catch (_: ActivityNotFoundException) {
+    }
 }
 
 @Composable

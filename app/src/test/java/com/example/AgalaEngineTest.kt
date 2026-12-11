@@ -1,19 +1,19 @@
-package com.example
+package com.egyphs.agalaqoddam
 
-import com.example.ads.AdConfig
-import com.example.ads.AdManager
-import com.example.audio.SoundEngine
-import com.example.engine.ArabicNumerals
-import com.example.engine.BfsSolver
-import com.example.engine.BoardEngine
-import com.example.engine.GridCell
-import com.example.engine.LevelGenerator
-import com.example.engine.StreetCalibration
-import com.example.engine.VehicleAxis
-import com.example.engine.VehicleEntity
-import com.example.engine.VehicleKind
-import com.example.ui.GameViewModel
-import com.example.ui.ResourceMapper
+import com.egyphs.agalaqoddam.ads.AdConfig
+import com.egyphs.agalaqoddam.ads.AdManager
+import com.egyphs.agalaqoddam.audio.SoundEngine
+import com.egyphs.agalaqoddam.engine.ArabicNumerals
+import com.egyphs.agalaqoddam.engine.BfsSolver
+import com.egyphs.agalaqoddam.engine.BoardEngine
+import com.egyphs.agalaqoddam.engine.GridCell
+import com.egyphs.agalaqoddam.engine.LevelGenerator
+import com.egyphs.agalaqoddam.engine.StreetCalibration
+import com.egyphs.agalaqoddam.engine.VehicleAxis
+import com.egyphs.agalaqoddam.engine.VehicleEntity
+import com.egyphs.agalaqoddam.engine.VehicleKind
+import com.egyphs.agalaqoddam.ui.GameViewModel
+import com.egyphs.agalaqoddam.ui.ResourceMapper
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -249,7 +249,7 @@ class AgalaEngineTest {
         val blockerLeft = BoardEngine.adjacentBlockerAt("amb", range.first, -1, validBoard)
         assertEquals(null, blockerLeft)
 
-        val clampedSnap = com.example.engine.BoardSnapshot(
+        val clampedSnap = com.egyphs.agalaqoddam.engine.BoardSnapshot(
             positions = mapOf("amb" to GridCell(-3, 99)),
             conditionalMovedIds = emptySet(),
             moveCount = 1
@@ -307,7 +307,7 @@ class AgalaEngineTest {
 
     @Test
     fun `lane save data defaults and supports per-channel audio mix preferences`() {
-        val defaults = com.example.storage.LaneSaveData()
+        val defaults = com.egyphs.agalaqoddam.storage.LaneSaveData()
         assertTrue(defaults.musicEnabled)
         assertTrue(defaults.ambienceEnabled)
         assertTrue(defaults.sfxEnabled)
@@ -390,12 +390,12 @@ class AgalaEngineTest {
 
     @Test
     fun `all six region music themes synthesize distinct non-empty loops with smooth edge tapers`() {
-        val themes = com.example.audio.RegionMusicTheme.entries
+        val themes = com.egyphs.agalaqoddam.audio.RegionMusicTheme.entries
         assertEquals(6, themes.size)
-        assertEquals(com.example.audio.RegionMusicTheme.TAHRIR, com.example.audio.RegionMusicTheme.forIndex(0))
-        assertEquals(com.example.audio.RegionMusicTheme.ALEXANDRIA, com.example.audio.RegionMusicTheme.forIndex(5))
-        assertEquals(com.example.audio.RegionMusicTheme.TAHRIR, com.example.audio.RegionMusicTheme.forIndex(6))
-        assertEquals(com.example.audio.RegionMusicTheme.ALEXANDRIA, com.example.audio.RegionMusicTheme.forIndex(-1))
+        assertEquals(com.egyphs.agalaqoddam.audio.RegionMusicTheme.TAHRIR, com.egyphs.agalaqoddam.audio.RegionMusicTheme.forIndex(0))
+        assertEquals(com.egyphs.agalaqoddam.audio.RegionMusicTheme.ALEXANDRIA, com.egyphs.agalaqoddam.audio.RegionMusicTheme.forIndex(5))
+        assertEquals(com.egyphs.agalaqoddam.audio.RegionMusicTheme.TAHRIR, com.egyphs.agalaqoddam.audio.RegionMusicTheme.forIndex(6))
+        assertEquals(com.egyphs.agalaqoddam.audio.RegionMusicTheme.ALEXANDRIA, com.egyphs.agalaqoddam.audio.RegionMusicTheme.forIndex(-1))
 
         val hashes = mutableSetOf<Int>()
         for (theme in themes) {
@@ -490,16 +490,16 @@ class AgalaEngineTest {
 
     @Test
     fun `two stage splash screen starts on studio stage and studio logo asset exists`() {
-        val defaultState = com.example.ui.GameUiState()
-        assertEquals(com.example.ui.AppScreen.SPLASH_STUDIO, defaultState.currentScreen)
+        val defaultState = com.egyphs.agalaqoddam.ui.GameUiState()
+        assertEquals(com.egyphs.agalaqoddam.ui.AppScreen.SPLASH_STUDIO, defaultState.currentScreen)
         assertEquals(
             listOf(
-                com.example.ui.AppScreen.SPLASH_STUDIO,
-                com.example.ui.AppScreen.SPLASH_GAME,
-                com.example.ui.AppScreen.REGION_MAP,
-                com.example.ui.AppScreen.GAMEPLAY
+                com.egyphs.agalaqoddam.ui.AppScreen.SPLASH_STUDIO,
+                com.egyphs.agalaqoddam.ui.AppScreen.SPLASH_GAME,
+                com.egyphs.agalaqoddam.ui.AppScreen.REGION_MAP,
+                com.egyphs.agalaqoddam.ui.AppScreen.GAMEPLAY
             ),
-            com.example.ui.AppScreen.entries
+            com.egyphs.agalaqoddam.ui.AppScreen.entries
         )
 
         val drawableDir = listOf(
@@ -555,14 +555,14 @@ class AgalaEngineTest {
 
     @Test
     fun `play billing sku, responsive width tiers, and zero user-facing ad wording hold`() {
-        assertEquals("agala_open_road_remove_ads", com.example.billing.IapManager.SKU_OPEN_ROAD_VIP)
-        val iapDefaults = com.example.billing.IapUiState()
+        assertEquals("agala_open_road_remove_ads", com.egyphs.agalaqoddam.billing.IapManager.SKU_OPEN_ROAD_VIP)
+        val iapDefaults = com.egyphs.agalaqoddam.billing.IapUiState()
         assertEquals("agala_open_road_remove_ads", iapDefaults.productId)
         assertFalse(iapDefaults.isOwned)
 
-        assertEquals(com.example.ui.WindowWidthTier.COMPACT, com.example.ui.widthTierFor(androidx.compose.ui.unit.Dp(320f)))
-        assertEquals(com.example.ui.WindowWidthTier.MEDIUM, com.example.ui.widthTierFor(androidx.compose.ui.unit.Dp(390f)))
-        assertEquals(com.example.ui.WindowWidthTier.EXPANDED, com.example.ui.widthTierFor(androidx.compose.ui.unit.Dp(600f)))
+        assertEquals(com.egyphs.agalaqoddam.ui.WindowWidthTier.COMPACT, com.egyphs.agalaqoddam.ui.widthTierFor(androidx.compose.ui.unit.Dp(320f)))
+        assertEquals(com.egyphs.agalaqoddam.ui.WindowWidthTier.MEDIUM, com.egyphs.agalaqoddam.ui.widthTierFor(androidx.compose.ui.unit.Dp(390f)))
+        assertEquals(com.egyphs.agalaqoddam.ui.WindowWidthTier.EXPANDED, com.egyphs.agalaqoddam.ui.widthTierFor(androidx.compose.ui.unit.Dp(600f)))
 
         val mainDir = listOf(File("src/main"), File("app/src/main")).first { it.exists() }
         val stringsText = File(mainDir, "res/values/strings.xml").readText()

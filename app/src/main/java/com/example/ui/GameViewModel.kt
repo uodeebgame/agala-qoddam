@@ -137,6 +137,15 @@ class GameViewModel(
     private var lastVoiceIndex: Int? = null
     private var lastCollisionAtMs: Long = 0L
     private var lastReactionAtMs: Long = 0L
+
+    // The brand line «عجلة قدام يا اسطي»: a signature heard at a few deliberate moments,
+    // plus a small share of the wrong-move reactions so the pool does not repeat itself.
+    private var lastBrandClipIndex: Int? = null
+    private var lastBrandAtMs: Long = 0L
+    private var brandPlaysThisLevel: Int = 0
+    private var brandPlaysThisSession: Int = 0
+    private var brandPlayedOnAppOpen: Boolean = false
+    private val announcedDistrictsThisSession = mutableSetOf<Int>()
     private var roundSeedCounter: Int = 1
 
     init {
@@ -155,6 +164,7 @@ class GameViewModel(
     }
 
     private fun startSplashSequence() {
+        playBrandOnAppOpen()
         splashSequenceJob?.cancel()
         splashSequenceJob = viewModelScope.launch {
             delay(1_050L)
@@ -233,6 +243,7 @@ class GameViewModel(
         soundEngine.playTapSelect()
         val safeIdx = districtIndex.coerceIn(0, LevelGenerator.DISTRICTS.lastIndex)
         soundEngine.setActiveRegion(safeIdx)
+        announceDistrictOnce(safeIdx)
         _uiState.update { it.copy(levelSelectDistrictIndex = safeIdx) }
     }
 
@@ -315,9 +326,11 @@ class GameViewModel(
                 levelOpenedAtMs = System.currentTimeMillis()
                 loggedFirstActionForLevel = false
                 calloutDismissJob?.cancel()
+                brandPlaysThisLevel = 0
                 soundEngine.setModalDucked(false)
                 soundEngine.setInGameplay(true)
                 soundEngine.setActiveRegion(level.districtIndex)
+                announceDistrictOnce(level.districtIndex)
 
                 val nextRoundSeed = ++roundSeedCounter
                 val roundAmbientProps = StreetCalibration.generateRoundAmbientProps(
@@ -441,11 +454,15 @@ class GameViewModel(
         var nextReactionText: String? = null
         if (showNewReaction) {
             lastReactionAtMs = now
-            val clipIndex = pickNextCollisionVoiceIndex(lastVoiceIndex, EGYPTIAN_COLLISION_VOICES.size)
-            lastVoiceIndex = clipIndex
-            val phrase = EGYPTIAN_COLLISION_VOICES[clipIndex]
-            soundEngine.playCollisionVoice(clipIndex, phrase, ignoreCooldown = true)
-            nextReactionText = phrase
+            if (shouldUseBrandLine(now) && playBrandLine(BRAND_MIN_GAP_MS, countAgainstLevel = true)) {
+                nextReactionText = BRAND_LINE
+            } else {
+                val clipIndex = pickNextCollisionVoiceIndex(lastVoiceIndex, EGYPTIAN_COLLISION_VOICES.size)
+                lastVoiceIndex = clipIndex
+                val phrase = EGYPTIAN_COLLISION_VOICES[clipIndex]
+                soundEngine.playCollisionVoice(clipIndex, phrase, ignoreCooldown = true)
+                nextReactionText = phrase
+            }
         }
 
         val nextVersion = if (nextReactionText != null) {
@@ -484,6 +501,51 @@ class GameViewModel(
                 } else state
             }
         }
+    }
+
+    /**
+     * A brand line is a signature, so it only takes a share of the wrong-move reactions:
+     * at most a couple per level, with a long gap between two of them, and never once
+     * the session budget is spent.
+     */
+    private fun shouldUseBrandLine(now: Long): Boolean {
+        if (brandPlaysThisLevel >= BRAND_MAX_PER_LEVEL) return false
+        if (brandPlaysThisSession >= BRAND_MAX_PER_SESSION) return false
+        if (lastBrandAtMs > 0L && (now - lastBrandAtMs) < BRAND_MIN_GAP_MS) return false
+        return Random.nextInt(100) < BRAND_COLLISION_SHARE_PERCENT
+    }
+
+    /** One line when the game opens, once per process, after the splash has settled. */
+    private fun playBrandOnAppOpen() {
+        if (brandPlayedOnAppOpen) return
+        viewModelScope.launch {
+            delay(BRAND_APP_OPEN_DELAY_MS)
+            if (playBrandLine(BRAND_SIGNATURE_GAP_MS, countAgainstLevel = false)) {
+                brandPlayedOnAppOpen = true
+            }
+        }
+    }
+
+    /** One line the first time a district is entered in this session. */
+    private fun announceDistrictOnce(districtIndex: Int) {
+        val safe = districtIndex.coerceIn(0, LevelGenerator.DISTRICTS.lastIndex)
+        if (safe in announcedDistrictsThisSession) return
+        if (playBrandLine(BRAND_SIGNATURE_GAP_MS, countAgainstLevel = false)) {
+            announcedDistrictsThisSession.add(safe)
+        }
+    }
+
+    private fun playBrandLine(minGapMs: Long, countAgainstLevel: Boolean): Boolean {
+        val now = System.currentTimeMillis()
+        if (brandPlaysThisSession >= BRAND_MAX_PER_SESSION) return false
+        if (lastBrandAtMs > 0L && (now - lastBrandAtMs) < minGapMs) return false
+        val clipIndex = pickNextBrandClipIndex(lastBrandClipIndex)
+        if (!soundEngine.playBrandVoice(clipIndex)) return false
+        lastBrandClipIndex = clipIndex
+        lastBrandAtMs = now
+        brandPlaysThisSession += 1
+        if (countAgainstLevel) brandPlaysThisLevel += 1
+        return true
     }
 
     fun onDragCommit(entityId: String, targetCoord: Int) {
@@ -790,8 +852,15 @@ class GameViewModel(
 
     fun goToNextLevel() {
         if (!allowNavigationAction(350L)) return
-        val nextNum = (_uiState.value.activeLevel.levelNumber + 1)
-            .coerceAtMost(LevelGenerator.CAMPAIGN_TOTAL_LEVELS + 60)
+        val state = _uiState.value
+        val candidateNext = state.activeLevel.levelNumber + 1
+        val highestUnlocked = state.saveData.highestUnlockedLevel
+        // Never open a level the player has not unlocked yet.
+        if (candidateNext > highestUnlocked) {
+            backToRegionMap()
+            return
+        }
+        val nextNum = candidateNext.coerceAtMost(LevelGenerator.CAMPAIGN_TOTAL_LEVELS + 60)
         soundEngine.playTapSelect()
         openLevelInternal(nextNum)
     }
@@ -1026,6 +1095,19 @@ class GameViewModel(
             "واحدة واحدة، انت هتطير ولا إيه!"
         )
 
+        /** The brand line, as it is spoken and as it reads in the on-screen callout. */
+        const val BRAND_LINE = "عجلة قدام يا اسطي!"
+
+        /** Number of bundled reads of the brand line: voice_agala_1 to 4 in assets/voices. */
+        const val BRAND_CLIP_COUNT = 4
+
+        private const val BRAND_MAX_PER_LEVEL = 2
+        private const val BRAND_MAX_PER_SESSION = 10
+        private const val BRAND_MIN_GAP_MS = 12_000L
+        private const val BRAND_SIGNATURE_GAP_MS = 4_000L
+        private const val BRAND_COLLISION_SHARE_PERCENT = 25
+        private const val BRAND_APP_OPEN_DELAY_MS = 600L
+
         /**
          * Picks a random voice clip index in [0, count) while strictly avoiding repeating [lastIndex]
          * twice in a row whenever [count] > 1.
@@ -1042,6 +1124,10 @@ class GameViewModel(
             val pick = random.nextInt(count - 1)
             return if (pick >= lastIndex) pick + 1 else pick
         }
+
+        /** Same no-immediate-repeat rotation as the collision clips, over the brand reads. */
+        fun pickNextBrandClipIndex(lastIndex: Int?, random: Random = Random.Default): Int =
+            pickNextCollisionVoiceIndex(lastIndex, BRAND_CLIP_COUNT, random)
 
         fun computeStars(effectiveMoves: Int, parMoves: Int, usedTier3: Boolean): Int {
             if (usedTier3) return 1

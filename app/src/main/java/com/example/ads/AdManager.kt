@@ -63,7 +63,6 @@ class AdManager(
     // Rewarded ad session policy state (SKILL.md Phase 6.1)
     private var rewardedImpressionsThisSession: Int = 0
     private var lastRewardedShownAtMs: Long = 0L
-    private var rewardedRetryAttempts: Int = 0
 
     fun setAdFreeUser(adFree: Boolean) {
         _isAdFreeUser.value = adFree
@@ -73,7 +72,6 @@ class AdManager(
     fun resetSession() {
         rewardedImpressionsThisSession = 0
         lastRewardedShownAtMs = 0L
-        rewardedRetryAttempts = 0
     }
 
     fun isCacheExpired(loadedAtMs: Long): Boolean {
@@ -184,12 +182,6 @@ class AdManager(
                         rewardedAd = null
                         _isRewardedAdLoading.value = false
                         _isRewardedAdLoaded.value = false
-                        rewardedRetryAttempts++
-                        // Bounded retry backoff: stop retrying after MAX_ATTEMPTS in a row.
-                        // The next user-initiated preloadRewarded will retry naturally.
-                        if (rewardedRetryAttempts >= AdConfig.REWARDED_RETRY_MAX_ATTEMPTS) {
-                            rewardedRetryAttempts = 0
-                        }
                     }
                 }
             )
@@ -280,7 +272,6 @@ class AdManager(
             _isRewardEarned.value = true
             rewardedImpressionsThisSession++
             lastRewardedShownAtMs = clockMs()
-            rewardedRetryAttempts = 0 // reset retry on successful show
             onRewardEarned()
         }
     }

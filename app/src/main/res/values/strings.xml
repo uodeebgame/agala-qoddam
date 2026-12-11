@@ -13,8 +13,8 @@
     <string name="btn_resume">كمّل مشوارك</string>
     <string name="hint_free_label">فكرة معلم (١)</string>
     <string name="hint_turbo_label">فكرة تيربو (+١)</string>
-    <string name="hint_loading_label">بيجهّز…</string>
-    <string name="hint_offline_label">عايز نت</string>
+    <string name="hint_loading_label">بيجهّز الإعلان…</string>
+    <string name="hint_offline_label">مفيش إعلان دلوقتي</string>
     <string name="deadlock_title">السكة متقفّلة من كل ناحية!</string>
     <string name="deadlock_subtitle">ارجع خطوة أو ظبّط الكادر من الأول</string>
     <string name="tutorial_slide_tip">اسحب التاكسي في مساره عشان تفتح السكة للإسعاف</string>

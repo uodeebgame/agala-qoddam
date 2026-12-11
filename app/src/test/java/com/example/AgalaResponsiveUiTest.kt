@@ -1,13 +1,13 @@
-package com.example
+package com.egyphs.agalaqoddam
 
 import androidx.compose.ui.unit.dp
-import com.example.ads.AdConfig
-import com.example.billing.IapManager
-import com.example.billing.IapUiState
-import com.example.ui.AppScreen
-import com.example.ui.GameUiState
-import com.example.ui.WindowWidthTier
-import com.example.ui.widthTierFor
+import com.egyphs.agalaqoddam.ads.AdConfig
+import com.egyphs.agalaqoddam.billing.IapManager
+import com.egyphs.agalaqoddam.billing.IapUiState
+import com.egyphs.agalaqoddam.ui.AppScreen
+import com.egyphs.agalaqoddam.ui.GameUiState
+import com.egyphs.agalaqoddam.ui.WindowWidthTier
+import com.egyphs.agalaqoddam.ui.widthTierFor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

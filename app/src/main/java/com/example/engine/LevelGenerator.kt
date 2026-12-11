@@ -143,6 +143,31 @@ object LevelGenerator {
             )
         }
 
+        // Fixed campaign curve: deterministic recipe per level, par verified offline.
+        CampaignCurve.recipeFor(levelNumber)?.let { recipe ->
+            val cand = generateCandidateBoard(
+                rng = Random(recipe.seed),
+                targetMovables = recipe.movables,
+                targetStatics = recipe.statics,
+                targetConditionals = recipe.conditionals,
+                startAmbCol = recipe.ambStartCol
+            )
+            if (BoardEngine.hasValidBoundsAndNoOverlap(cand)) {
+                val solution = BfsSolver.solve(cand, maxStates = 120_000)
+                if (solution != null && solution.size == recipe.par) {
+                    return LaneLevel(
+                        levelNumber = levelNumber,
+                        districtIndex = districtIdx,
+                        titleAr = title,
+                        entities = cand,
+                        parMoves = solution.size,
+                        solutionMoves = solution,
+                        winJokeAr = joke
+                    )
+                }
+            }
+        }
+
         val (minPar, maxPar, targetMovables, targetStatics, targetConditionals) = difficultySpec(levelNumber)
         val rng = Random(levelNumber * 977_313L + 42_019L)
 
