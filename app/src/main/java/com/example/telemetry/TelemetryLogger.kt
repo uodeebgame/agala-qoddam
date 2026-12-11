@@ -1,4 +1,4 @@
-package com.example.telemetry
+package com.egyphs.agalaqoddam.telemetry
 
 import android.content.Context
 import android.os.Bundle

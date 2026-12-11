@@ -1,4 +1,4 @@
-package com.example.engine
+package com.egyphs.agalaqoddam.engine
 
 data class IsoConfig(
     val originX: Float,

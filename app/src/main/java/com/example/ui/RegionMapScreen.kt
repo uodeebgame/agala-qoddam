@@ -1,4 +1,4 @@
-package com.example.ui
+package com.egyphs.agalaqoddam.ui
 
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -75,19 +75,19 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.example.R
-import com.example.engine.ArabicNumerals
-import com.example.engine.DistrictInfo
-import com.example.engine.LevelGenerator
-import com.example.ui.theme.AgalaAsphalt
-import com.example.ui.theme.AgalaAccent
-import com.example.ui.theme.AgalaInk
-import com.example.ui.theme.AgalaMutedInk
-import com.example.ui.theme.AgalaPaper
-import com.example.ui.theme.AgalaPaperVariant
-import com.example.ui.theme.AgalaPrimary
-import com.example.ui.theme.AgalaPrimaryDark
-import com.example.ui.theme.AgalaSuccess
+import com.egyphs.agalaqoddam.R
+import com.egyphs.agalaqoddam.engine.ArabicNumerals
+import com.egyphs.agalaqoddam.engine.DistrictInfo
+import com.egyphs.agalaqoddam.engine.LevelGenerator
+import com.egyphs.agalaqoddam.ui.theme.AgalaAsphalt
+import com.egyphs.agalaqoddam.ui.theme.AgalaAccent
+import com.egyphs.agalaqoddam.ui.theme.AgalaInk
+import com.egyphs.agalaqoddam.ui.theme.AgalaMutedInk
+import com.egyphs.agalaqoddam.ui.theme.AgalaPaper
+import com.egyphs.agalaqoddam.ui.theme.AgalaPaperVariant
+import com.egyphs.agalaqoddam.ui.theme.AgalaPrimary
+import com.egyphs.agalaqoddam.ui.theme.AgalaPrimaryDark
+import com.egyphs.agalaqoddam.ui.theme.AgalaSuccess
 import kotlin.math.sin
 
 @OptIn(ExperimentalLayoutApi::class)

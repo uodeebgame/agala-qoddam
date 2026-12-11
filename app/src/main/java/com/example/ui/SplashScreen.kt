@@ -1,4 +1,4 @@
-package com.example.ui
+package com.egyphs.agalaqoddam.ui
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
@@ -49,12 +49,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
-import com.example.R
-import com.example.ui.theme.AgalaAccent
-import com.example.ui.theme.AgalaInk
-import com.example.ui.theme.AgalaMutedInk
-import com.example.ui.theme.AgalaPaper
-import com.example.ui.theme.AgalaPrimary
+import com.egyphs.agalaqoddam.R
+import com.egyphs.agalaqoddam.ui.theme.AgalaAccent
+import com.egyphs.agalaqoddam.ui.theme.AgalaInk
+import com.egyphs.agalaqoddam.ui.theme.AgalaMutedInk
+import com.egyphs.agalaqoddam.ui.theme.AgalaPaper
+import com.egyphs.agalaqoddam.ui.theme.AgalaPrimary
 
 @Composable
 fun TwoStageSplashScreen(

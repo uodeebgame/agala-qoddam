@@ -1,4 +1,4 @@
-package com.example.engine
+package com.egyphs.agalaqoddam.engine
 
 object BoardEngine {
     const val DEFAULT_GRID_SIZE = 6

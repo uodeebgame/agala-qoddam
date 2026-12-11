@@ -1,4 +1,4 @@
-package com.example.ui
+package com.egyphs.agalaqoddam.ui
 
 import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.core.Animatable
@@ -73,21 +73,21 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.example.ads.AdManager
-import com.example.audio.SoundEngine
-import com.example.billing.IapUiState
-import com.example.engine.ArabicNumerals
-import com.example.storage.LaneSaveData
-import com.example.ui.theme.AgalaAccent
-import com.example.ui.theme.AgalaAccentDark
-import com.example.ui.theme.AgalaBevelNeutral
-import com.example.ui.theme.AgalaInk
-import com.example.ui.theme.AgalaMutedInk
-import com.example.ui.theme.AgalaPaper
-import com.example.ui.theme.AgalaPaperVariant
-import com.example.ui.theme.AgalaPrimary
-import com.example.ui.theme.AgalaPrimaryDark
-import com.example.ui.theme.AgalaSuccess
+import com.egyphs.agalaqoddam.ads.AdManager
+import com.egyphs.agalaqoddam.audio.SoundEngine
+import com.egyphs.agalaqoddam.billing.IapUiState
+import com.egyphs.agalaqoddam.engine.ArabicNumerals
+import com.egyphs.agalaqoddam.storage.LaneSaveData
+import com.egyphs.agalaqoddam.ui.theme.AgalaAccent
+import com.egyphs.agalaqoddam.ui.theme.AgalaAccentDark
+import com.egyphs.agalaqoddam.ui.theme.AgalaBevelNeutral
+import com.egyphs.agalaqoddam.ui.theme.AgalaInk
+import com.egyphs.agalaqoddam.ui.theme.AgalaMutedInk
+import com.egyphs.agalaqoddam.ui.theme.AgalaPaper
+import com.egyphs.agalaqoddam.ui.theme.AgalaPaperVariant
+import com.egyphs.agalaqoddam.ui.theme.AgalaPrimary
+import com.egyphs.agalaqoddam.ui.theme.AgalaPrimaryDark
+import com.egyphs.agalaqoddam.ui.theme.AgalaSuccess
 import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalLayoutApi::class)

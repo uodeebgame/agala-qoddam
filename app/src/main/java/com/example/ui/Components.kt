@@ -1,4 +1,4 @@
-package com.example.ui
+package com.egyphs.agalaqoddam.ui
 
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -69,17 +69,17 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.R
-import com.example.engine.ArabicNumerals
-import com.example.engine.DistrictInfo
-import com.example.engine.LevelGenerator
-import com.example.storage.LaneSaveData
-import com.example.ui.theme.AgalaAccent
-import com.example.ui.theme.AgalaInk
-import com.example.ui.theme.AgalaMutedInk
-import com.example.ui.theme.AgalaPaper
-import com.example.ui.theme.AgalaPaperVariant
-import com.example.ui.theme.AgalaPrimary
+import com.egyphs.agalaqoddam.R
+import com.egyphs.agalaqoddam.engine.ArabicNumerals
+import com.egyphs.agalaqoddam.engine.DistrictInfo
+import com.egyphs.agalaqoddam.engine.LevelGenerator
+import com.egyphs.agalaqoddam.storage.LaneSaveData
+import com.egyphs.agalaqoddam.ui.theme.AgalaAccent
+import com.egyphs.agalaqoddam.ui.theme.AgalaInk
+import com.egyphs.agalaqoddam.ui.theme.AgalaMutedInk
+import com.egyphs.agalaqoddam.ui.theme.AgalaPaper
+import com.egyphs.agalaqoddam.ui.theme.AgalaPaperVariant
+import com.egyphs.agalaqoddam.ui.theme.AgalaPrimary
 
 object ResourceMapper {
     fun spriteResId(key: String): Int {

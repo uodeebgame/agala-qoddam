@@ -1,4 +1,4 @@
-package com.example
+package com.egyphs.agalaqoddam
 
 import android.media.AudioManager
 import android.os.Bundle
@@ -13,22 +13,23 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
-import com.example.engine.LevelGenerator
-import com.example.ui.AppScreen
-import com.example.ui.GameViewModel
-import com.example.ui.GameplayScreen
-import com.example.ui.LevelResultModal
-import com.example.ui.LevelSelectSheet
-import com.example.ui.PauseModal
-import com.example.ui.RegionMapScreen
-import com.example.ui.SettingsModal
-import com.example.ui.TwoStageSplashScreen
-import com.example.ui.UndoChoiceDialog
-import com.example.ui.theme.AgalaQoddamTheme
+import com.egyphs.agalaqoddam.engine.LevelGenerator
+import com.egyphs.agalaqoddam.ui.AppScreen
+import com.egyphs.agalaqoddam.ui.GameViewModel
+import com.egyphs.agalaqoddam.ui.GameplayScreen
+import com.egyphs.agalaqoddam.ui.LevelResultModal
+import com.egyphs.agalaqoddam.ui.LevelSelectSheet
+import com.egyphs.agalaqoddam.ui.PauseModal
+import com.egyphs.agalaqoddam.ui.RegionMapScreen
+import com.egyphs.agalaqoddam.ui.SettingsModal
+import com.egyphs.agalaqoddam.ui.TwoStageSplashScreen
+import com.egyphs.agalaqoddam.ui.UndoChoiceDialog
+import com.egyphs.agalaqoddam.ui.theme.AgalaQoddamTheme
 
 class MainActivity : ComponentActivity() {
 
@@ -48,6 +49,22 @@ class MainActivity : ComponentActivity() {
                     val isRewardedLoaded by viewModel.adManager.isRewardedAdLoaded.collectAsState()
                     val isAdFree by viewModel.adManager.isAdFreeUser.collectAsState()
                     val iapState by viewModel.iapManager.uiState.collectAsState()
+
+                    // Interstitial after level completion: cooldown-gated, first-session skipped.
+                    LaunchedEffect(state.interstitialPending) {
+                        if (state.interstitialPending) {
+                            val levelNum = state.activeLevel.levelNumber
+                            val isFirstSession = state.saveData.isFirstSessionCompleted
+                            viewModel.showInterstitialIfAllowed(
+                                activity = this@MainActivity,
+                                levelNumber = levelNum,
+                                isFirstSessionCompleted = isFirstSession,
+                                onComplete = {
+                                    viewModel.completeLevelAfterInterstitial()
+                                }
+                            )
+                        }
+                    }
 
                     AnimatedContent(
                         targetState = state.currentScreen,

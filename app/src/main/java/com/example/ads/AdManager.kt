@@ -1,10 +1,10 @@
-package com.example.ads
+package com.egyphs.agalaqoddam.ads
 
 import android.app.Activity
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
-import com.example.audio.SoundEngine
+import com.egyphs.agalaqoddam.audio.SoundEngine
 import com.google.android.gms.ads.AdError
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.FullScreenContentCallback
@@ -60,8 +60,20 @@ class AdManager(
     private var isInterstitialLoading: Boolean = false
     private var sdkInitialized: Boolean = false
 
+    // Rewarded ad session policy state (SKILL.md Phase 6.1)
+    private var rewardedImpressionsThisSession: Int = 0
+    private var lastRewardedShownAtMs: Long = 0L
+    private var rewardedRetryAttempts: Int = 0
+
     fun setAdFreeUser(adFree: Boolean) {
         _isAdFreeUser.value = adFree
+    }
+
+    /** Call at the start of each user session to reset impression/cooldown counters. */
+    fun resetSession() {
+        rewardedImpressionsThisSession = 0
+        lastRewardedShownAtMs = 0L
+        rewardedRetryAttempts = 0
     }
 
     fun isCacheExpired(loadedAtMs: Long): Boolean {
@@ -172,6 +184,12 @@ class AdManager(
                         rewardedAd = null
                         _isRewardedAdLoading.value = false
                         _isRewardedAdLoaded.value = false
+                        rewardedRetryAttempts++
+                        // Bounded retry backoff: stop retrying after MAX_ATTEMPTS in a row.
+                        // The next user-initiated preloadRewarded will retry naturally.
+                        if (rewardedRetryAttempts >= AdConfig.REWARDED_RETRY_MAX_ATTEMPTS) {
+                            rewardedRetryAttempts = 0
+                        }
                     }
                 }
             )
@@ -260,8 +278,22 @@ class AdManager(
         ad.show(activity) {
             earned = true
             _isRewardEarned.value = true
+            rewardedImpressionsThisSession++
+            lastRewardedShownAtMs = clockMs()
+            rewardedRetryAttempts = 0 // reset retry on successful show
             onRewardEarned()
         }
+    }
+
+    /** Enforce rewarded impression cap + cooldown before allowing a show. */
+    fun canShowRewarded(): Boolean {
+        if (_isAdFreeUser.value) return true
+        if (rewardedImpressionsThisSession >= AdConfig.REWARDED_MAX_IMPRESSIONS_PER_SESSION) return false
+        if (lastRewardedShownAtMs > 0L &&
+            (clockMs() - lastRewardedShownAtMs) < AdConfig.REWARDED_COOLDOWN_MS) {
+            return false
+        }
+        return rewardedAd != null && !isCacheExpired(rewardedLoadedAtMs)
     }
 
     fun canShowInterstitial(levelNumber: Int, isFirstSessionCompleted: Boolean): Boolean {

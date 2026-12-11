@@ -1,4 +1,4 @@
-package com.example.billing
+package com.egyphs.agalaqoddam.billing
 
 import android.app.Activity
 import android.content.Context

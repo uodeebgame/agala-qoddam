@@ -1,4 +1,4 @@
-package com.example.ui
+package com.egyphs.agalaqoddam.ui
 
 import android.app.Activity
 import android.app.Application
@@ -9,27 +9,27 @@ import android.os.Vibrator
 import android.os.VibratorManager
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.ads.AdManager
-import com.example.ads.RewardButtonState
-import com.example.audio.SoundEngine
-import com.example.billing.IapManager
-import com.example.engine.AmbientStreetPlacement
-import com.example.engine.BfsSolver
-import com.example.engine.BoardEngine
-import com.example.engine.BoardSnapshot
-import com.example.engine.GridCell
-import com.example.engine.LaneLevel
-import com.example.engine.LevelGenerator
-import com.example.engine.OptimalMove
-import com.example.engine.StreetCalibration
-import com.example.engine.VehicleAxis
-import com.example.engine.VehicleEntity
-import com.example.engine.VehicleKind
-import com.example.storage.ActiveLevelSnapshot
-import com.example.storage.LaneSaveData
-import com.example.storage.SaveManager
-import com.example.telemetry.FirebaseTelemetryLogger
-import com.example.telemetry.TelemetryLogger
+import com.egyphs.agalaqoddam.ads.AdManager
+import com.egyphs.agalaqoddam.ads.RewardButtonState
+import com.egyphs.agalaqoddam.audio.SoundEngine
+import com.egyphs.agalaqoddam.billing.IapManager
+import com.egyphs.agalaqoddam.engine.AmbientStreetPlacement
+import com.egyphs.agalaqoddam.engine.BfsSolver
+import com.egyphs.agalaqoddam.engine.BoardEngine
+import com.egyphs.agalaqoddam.engine.BoardSnapshot
+import com.egyphs.agalaqoddam.engine.GridCell
+import com.egyphs.agalaqoddam.engine.LaneLevel
+import com.egyphs.agalaqoddam.engine.LevelGenerator
+import com.egyphs.agalaqoddam.engine.OptimalMove
+import com.egyphs.agalaqoddam.engine.StreetCalibration
+import com.egyphs.agalaqoddam.engine.VehicleAxis
+import com.egyphs.agalaqoddam.engine.VehicleEntity
+import com.egyphs.agalaqoddam.engine.VehicleKind
+import com.egyphs.agalaqoddam.storage.ActiveLevelSnapshot
+import com.egyphs.agalaqoddam.storage.LaneSaveData
+import com.egyphs.agalaqoddam.storage.SaveManager
+import com.egyphs.agalaqoddam.telemetry.FirebaseTelemetryLogger
+import com.egyphs.agalaqoddam.telemetry.TelemetryLogger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -87,6 +87,7 @@ data class GameUiState(
     val showTutorialConditional: Boolean = false,
     val isCelebratingWin: Boolean = false,
     val isLevelCompleted: Boolean = false,
+    val interstitialPending: Boolean = false,
     val earnedStars: Int = 0,
     val appliedTwoMoveRewind: Boolean = false,
     val showPauseModal: Boolean = false,
@@ -368,7 +369,7 @@ class GameViewModel(
                 _uiState.update {
                     it.copy(
                         isLevelLoading = false,
-                        levelLoadError = "حصل عطل مفاجئ في شارع المستوى ${com.example.engine.ArabicNumerals.format(safeLevelNumber)}. جرّب تاني!",
+                        levelLoadError = "حصل عطل مفاجئ في شارع المستوى ${com.egyphs.agalaqoddam.engine.ArabicNumerals.format(safeLevelNumber)}. جرّب تاني!",
                         pendingOpenLevelNumber = safeLevelNumber
                     )
                 }
@@ -587,11 +588,18 @@ class GameViewModel(
         if (solved) {
             recordVictory(state.activeLevel.levelNumber, newMoves, stars)
             winCelebrationJob?.cancel()
+            val levelNum = state.activeLevel.levelNumber
+            val isFirstSession = state.saveData.isFirstSessionCompleted
+            val canShowInterstitial = adManager.canShowInterstitial(levelNum, isFirstSession)
             winCelebrationJob = viewModelScope.launch {
                 delay(1_300L)
                 _uiState.update { current ->
                     if (current.isCelebratingWin) {
-                        current.copy(isCelebratingWin = false, isLevelCompleted = true)
+                        if (canShowInterstitial) {
+                            current.copy(isCelebratingWin = false, interstitialPending = true)
+                        } else {
+                            current.copy(isCelebratingWin = false, isLevelCompleted = true)
+                        }
                     } else current
                 }
             }
@@ -900,6 +908,21 @@ class GameViewModel(
     fun restorePurchases() {
         soundEngine.playTapSelect()
         iapManager.restorePurchases(userInitiated = true)
+    }
+
+    /** Trigger interstitial after level completion if policy allows (cooldown, first-session skip, etc.). */
+    fun showInterstitialIfAllowed(
+        activity: Activity,
+        levelNumber: Int,
+        isFirstSessionCompleted: Boolean,
+        onComplete: () -> Unit
+    ) {
+        adManager.maybeShowInterstitial(activity, levelNumber, isFirstSessionCompleted, onComplete)
+    }
+
+    /** Called when interstitial flow finishes; clears pending flag and opens the result modal. */
+    fun completeLevelAfterInterstitial() {
+        _uiState.update { it.copy(interstitialPending = false, isLevelCompleted = true) }
     }
 
     private fun onIapEntitlementUpdated(adFree: Boolean) {

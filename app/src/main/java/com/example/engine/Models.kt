@@ -1,4 +1,4 @@
-package com.example.engine
+package com.egyphs.agalaqoddam.engine
 
 data class GridCell(val row: Int, val col: Int)
 

@@ -1,4 +1,4 @@
-package com.example.engine
+package com.egyphs.agalaqoddam.engine
 
 object ArabicNumerals {
     private val easternDigits = charArrayOf('٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩')

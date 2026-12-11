@@ -1,4 +1,4 @@
-package com.example.audio
+package com.egyphs.agalaqoddam.audio
 
 import android.content.Context
 import android.media.AudioAttributes
@@ -13,7 +13,7 @@ import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.util.Log
-import com.example.R
+import com.egyphs.agalaqoddam.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
