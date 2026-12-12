@@ -689,6 +689,8 @@ class SoundEngine(context: Context) {
         } else {
             pauseAmbienceOnlyInternal()
         }
+        // Ensure volumes converge to current target after state transitions.
+        ensureVolumeFollowerRunning()
     }
 
     private fun startMusicInternal() {
@@ -1092,29 +1094,61 @@ class SoundEngine(context: Context) {
         }
     }
 
+    /**
+     * Smoothly follows target mix levels without cancel/restart churn.
+     * Previous approach canceled and restarted an 8-step ramp on every ducking event,
+     * which caused audible cutting/pumping (especially with frequent voice/SFX triggers).
+     * This follower runs as a single loop and lerps toward the current target.
+     */
     private fun smoothApplyMixVolumes(durationMs: Long = 260L) {
-        volumeRampJob?.cancel()
-        val target = currentMixLevels()
+        // durationMs kept for call-site compatibility; follower uses fixed gentle smoothing.
+        ensureVolumeFollowerRunning()
+    }
+
+    private fun ensureVolumeFollowerRunning() {
+        if (volumeRampJob?.isActive == true) return
         volumeRampJob = scope.launch {
-            val steps = 8
-            val stepDelay = (durationMs / steps).coerceAtLeast(15L)
-            val startMusic: Float
-            val startAmbience: Float
-            synchronized(musicLock) {
-                startMusic = appliedMusicGain
-                startAmbience = appliedAmbienceGain
-            }
-            for (step in 1..steps) {
-                if (!isActive) break
-                val t = step.toFloat() / steps.toFloat()
-                val curMusic = startMusic + (target.musicGain - startMusic) * t
-                val curAmbience = startAmbience + (target.ambienceGain - startAmbience) * t
-                synchronized(musicLock) {
-                    appliedMusicGain = curMusic
-                    appliedAmbienceGain = curAmbience
-                    applyGainsLocked(curMusic, curAmbience)
+            try {
+                var idleTicks = 0
+                while (isActive) {
+                    val target = currentMixLevels()
+                    var delta = 0f
+                    synchronized(musicLock) {
+                        val curM = appliedMusicGain
+                        val curA = appliedAmbienceGain
+                        val nextM = curM + (target.musicGain - curM) * 0.28f
+                        val nextA = curA + (target.ambienceGain - curA) * 0.28f
+                        delta = kotlin.math.abs(target.musicGain - curM) + kotlin.math.abs(target.ambienceGain - curA)
+                        val finalM = if (kotlin.math.abs(target.musicGain - nextM) < 0.01f) target.musicGain else nextM
+                        val finalA = if (kotlin.math.abs(target.ambienceGain - nextA) < 0.01f) target.ambienceGain else nextA
+                        if (kotlin.math.abs(finalM - curM) >= 0.003f || kotlin.math.abs(finalA - curA) >= 0.003f) {
+                            appliedMusicGain = finalM
+                            appliedAmbienceGain = finalA
+                            applyGainsLocked(finalM, finalA)
+                        } else if (delta < 0.01f) {
+                            // snap to target to avoid drift
+                            if (curM != target.musicGain || curA != target.ambienceGain) {
+                                appliedMusicGain = target.musicGain
+                                appliedAmbienceGain = target.ambienceGain
+                                applyGainsLocked(target.musicGain, target.ambienceGain)
+                            }
+                        }
+                    }
+                    if (delta < 0.01f) {
+                        idleTicks++
+                        if (idleTicks >= 12) { // ~600ms idle, stop follower
+                            break
+                        }
+                    } else {
+                        idleTicks = 0
+                    }
+                    delay(50L)
                 }
-                if (step < steps) delay(stepDelay)
+            } finally {
+                // allow restart later
+                if (volumeRampJob?.isActive != true) {
+                    // no-op; reference may be replaced
+                }
             }
         }
     }
