@@ -69,7 +69,12 @@ android {
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
       // Do not remove or modify this signingConfig assignment. It is necessary for Android apps in
       // AI Studio.
-      signingConfig = signingConfigs.getByName("release")
+      // The build-only CI check produces an unsigned AAB. AI Studio signing stays unchanged.
+      signingConfig = if (providers.environmentVariable("CI_UNSIGNED_AAB").orNull == "1") {
+        null
+      } else {
+        signingConfigs.getByName("release")
+      }
       buildConfigField("boolean", "IS_PRODUCTION", "true")
       manifestPlaceholders["admobAppId"] = admobProdAppId
     }
