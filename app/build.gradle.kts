@@ -35,7 +35,7 @@ android {
       requireNotNull(raw.toIntOrNull()?.takeIf { it in 1..2_100_000_000 }) {
         "PLAY_VERSION_CODE must be a positive integer no higher than 2100000000"
       }
-    } ?: 2
+    } ?: 3
     versionName = "1.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -71,7 +71,10 @@ android {
   buildTypes {
     release {
       isCrunchPngs = false
-      isMinifyEnabled = false
+      // R8 must run on release: Android vitals flagged this app for 0% obfuscation
+      // with minifyEnabled = false (total uncompressed DEX 53.7 MB).
+      isMinifyEnabled = true
+      isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
       // Do not remove or modify this signingConfig assignment. It is necessary for Android apps in
       // AI Studio.
@@ -143,6 +146,8 @@ dependencies {
   implementation(libs.androidx.compose.ui.graphics)
   implementation(libs.androidx.compose.ui.tooling.preview)
   implementation(libs.androidx.core.ktx)
+  // Forces androidx.fragment up from the transitive 1.1.0 that Play flags as outdated.
+  implementation(libs.androidx.fragment)
   implementation(libs.androidx.datastore.preferences)
   implementation(libs.androidx.lifecycle.runtime.compose)
   implementation(libs.androidx.lifecycle.runtime.ktx)
