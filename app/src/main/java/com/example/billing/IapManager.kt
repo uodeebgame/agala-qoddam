@@ -38,6 +38,7 @@ class IapManager(
     val uiState: StateFlow<IapUiState> = _uiState.asStateFlow()
 
     private var cachedProductDetails: ProductDetails? = null
+    private var lastProductQueryCode: Int? = null
     private var billingClient: BillingClient? = null
     private var isConnecting: Boolean = false
 
@@ -169,6 +170,7 @@ class IapManager(
             .build()
 
         client.queryProductDetailsAsync(params) { billingResult, result ->
+            lastProductQueryCode = billingResult.responseCode
             if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
                 val details = result.productDetailsList.firstOrNull { it.productId == SKU_OPEN_ROAD_VIP }
                 cachedProductDetails = details
@@ -203,9 +205,10 @@ class IapManager(
         val details = cachedProductDetails
         if (details == null) {
             queryProductDetails()
+            val codeSuffix = lastProductQueryCode?.let { " (كود $it)" } ?: ""
             _uiState.update {
                 it.copy(
-                    statusMessageAr = "المنتج غير متاح حالياً — تأكد من تسجيل الدخول في متجر Play."
+                    statusMessageAr = "المنتج غير متاح في متجر Play$codeSuffix — اتأكد إن حساب الجهاز هو نفس حساب التطبيق وإن المنتج مفعّل في Play Console."
                 )
             }
             return
