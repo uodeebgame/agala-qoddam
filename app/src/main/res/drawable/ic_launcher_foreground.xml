@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Adaptive-icon foreground: the Play Store icon artwork, 88dp inside the 108dp canvas so the
+  ambulance sits inside the safe zone and the launcher mask crops only the art's plain edges.
+-->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item
-        android:width="66dp"
-        android:height="66dp"
-        android:drawable="@drawable/img_app_logo_fg"
+        android:width="88dp"
+        android:height="88dp"
+        android:drawable="@drawable/img_launcher_art"
         android:gravity="center" />
 </layer-list>
