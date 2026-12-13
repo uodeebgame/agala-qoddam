@@ -1,3 +1,5 @@
+import com.github.triplet.gradle.androidpublisher.ReleaseStatus
+import com.github.triplet.gradle.androidpublisher.ResolutionStrategy
 import com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy
 
 plugins {
@@ -29,7 +31,11 @@ android {
     applicationId = "com.egyphs.agalaqoddam"
     minSdk = 24
     targetSdk = 36
-    versionCode = 2
+    versionCode = providers.environmentVariable("PLAY_VERSION_CODE").orNull?.let { raw ->
+      requireNotNull(raw.toIntOrNull()?.takeIf { it in 1..2_100_000_000 }) {
+        "PLAY_VERSION_CODE must be a positive integer no higher than 2100000000"
+      }
+    } ?: 2
     versionName = "1.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -51,7 +57,7 @@ android {
       val keystorePath = System.getenv("KEYSTORE_PATH") ?: "${rootDir}/my-upload-key.jks"
       storeFile = file(keystorePath)
       storePassword = System.getenv("STORE_PASSWORD")
-      keyAlias = "upload"
+      keyAlias = providers.environmentVariable("KEY_ALIAS").orElse("upload").get()
       keyPassword = System.getenv("KEY_PASSWORD")
     }
     create("debugConfig") {
@@ -69,7 +75,12 @@ android {
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
       // Do not remove or modify this signingConfig assignment. It is necessary for Android apps in
       // AI Studio.
-      signingConfig = signingConfigs.getByName("release")
+      // The build-only CI check produces an unsigned AAB. AI Studio signing stays unchanged.
+      signingConfig = if (providers.environmentVariable("CI_UNSIGNED_AAB").orNull == "1") {
+        null
+      } else {
+        signingConfigs.getByName("release")
+      }
       buildConfigField("boolean", "IS_PRODUCTION", "true")
       manifestPlaceholders["admobAppId"] = admobProdAppId
     }
@@ -109,6 +120,9 @@ googleServices { missingGoogleServicesStrategy = MissingGoogleServicesStrategy.W
 play {
   track.set("internal")
   defaultToAppBundles.set(true)
+  useApplicationDefaultCredentials.set(true)
+  releaseStatus.set(ReleaseStatus.DRAFT)
+  resolutionStrategy.set(ResolutionStrategy.FAIL)
 }
 
 // Some unused dependencies are commented out below instead of being removed.
