@@ -21,6 +21,10 @@ jobs:
             sudo apt-get update -qq
             sudo apt-get install -y -qq imagemagick
           fi
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq ffmpeg
+          fi
           IM=$(command -v magick || command -v convert)
           res=app/src/main/res
           for f in "$res"/drawable/*.png "$res"/drawable/*.jpg "$res"/drawable-xxxhdpi/*.png; do
