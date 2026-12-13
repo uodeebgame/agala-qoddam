@@ -165,19 +165,28 @@ class GameViewModel(
 
     private fun startSplashSequence() {
         playBrandOnAppOpen()
+        // No timing here on purpose. This runs from init(), i.e. before the first frame is
+        // drawn, so a cold start slower than the hold time used to swallow the studio stage
+        // entirely and jump straight to the game splash. The hold clock starts in
+        // onSplashStageShown(), when the stage is actually on screen.
+        splashSequenceJob?.cancel()
+    }
+
+    /**
+     * Starts the hold timer for a splash stage that is now composed and visible.
+     * Called from TwoStageSplashScreen so the delay is real screen time, not start-up time.
+     */
+    fun onSplashStageShown(stage: AppScreen) {
+        if (_uiState.value.currentScreen != stage) return
         splashSequenceJob?.cancel()
         splashSequenceJob = viewModelScope.launch {
-            delay(1_050L)
+            delay(
+                if (stage == AppScreen.SPLASH_STUDIO) SPLASH_STUDIO_HOLD_MS
+                else SPLASH_GAME_HOLD_MS
+            )
+            val next = if (stage == AppScreen.SPLASH_STUDIO) AppScreen.SPLASH_GAME else AppScreen.REGION_MAP
             _uiState.update { state ->
-                if (state.currentScreen == AppScreen.SPLASH_STUDIO) {
-                    state.copy(currentScreen = AppScreen.SPLASH_GAME)
-                } else state
-            }
-            delay(1_250L)
-            _uiState.update { state ->
-                if (state.currentScreen == AppScreen.SPLASH_GAME) {
-                    state.copy(currentScreen = AppScreen.REGION_MAP)
-                } else state
+                if (state.currentScreen == stage) state.copy(currentScreen = next) else state
             }
         }
     }
@@ -188,7 +197,7 @@ class GameViewModel(
                 splashSequenceJob?.cancel()
                 _uiState.update { it.copy(currentScreen = AppScreen.SPLASH_GAME) }
                 splashSequenceJob = viewModelScope.launch {
-                    delay(1_250L)
+                    delay(SPLASH_GAME_HOLD_MS)
                     _uiState.update { state ->
                         if (state.currentScreen == AppScreen.SPLASH_GAME) {
                             state.copy(currentScreen = AppScreen.REGION_MAP)
@@ -1107,6 +1116,14 @@ class GameViewModel(
         private const val BRAND_SIGNATURE_GAP_MS = 4_000L
         private const val BRAND_COLLISION_SHARE_PERCENT = 25
         private const val BRAND_APP_OPEN_DELAY_MS = 600L
+
+        /**
+         * How long each splash stage stays on screen, counted from the stage's first frame.
+         * The studio logo fades in over 380 ms, so 1_300 ms gives it about a second at full
+         * opacity before the game splash replaces it.
+         */
+        private const val SPLASH_STUDIO_HOLD_MS = 1_300L
+        private const val SPLASH_GAME_HOLD_MS = 1_250L
 
         /**
          * Picks a random voice clip index in [0, count) while strictly avoiding repeating [lastIndex]
