@@ -78,7 +78,8 @@ class MainActivity : ComponentActivity() {
                             AppScreen.SPLASH_STUDIO, AppScreen.SPLASH_GAME -> {
                                 TwoStageSplashScreen(
                                     stage = screen,
-                                    onTapAdvance = { viewModel.advanceSplashOnTap() }
+                                    onTapAdvance = { viewModel.advanceSplashOnTap() },
+                                    onStageShown = { viewModel.onSplashStageShown(it) }
                                 )
                             }
 
