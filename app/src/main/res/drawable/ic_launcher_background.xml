@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="rectangle">
-    <solid android:color="#108D87" />
-</shape>
+<!--
+  Adaptive-icon background: the store icon's own artwork, scaled to the full 108dp canvas
+  and blurred, so the ring around the foreground continues the art instead of showing a
+  flat colour with a visible square seam.
+-->
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
+    android:gravity="fill"
+    android:src="@drawable/img_launcher_bg" />
