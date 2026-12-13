@@ -21,10 +21,16 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Verify Android SDK packages
-        run: sdkmanager 'platforms;android-36.1' 'build-tools;36.0.0'
       - name: Build unsigned AAB
-        run: bash gradlew --no-daemon --no-configuration-cache :app:bundleRelease
+        shell: bash
+        run: |
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          if [[ -z "$sdk" ]]; then
+            printf '%s\n' 'Runner did not provide ANDROID_HOME or ANDROID_SDK_ROOT.' >&2
+            exit 1
+          fi
+          export ANDROID_HOME="$sdk" ANDROID_SDK_ROOT="$sdk"
+          bash gradlew --no-daemon --no-configuration-cache :app:bundleRelease
       - name: Verify bundle and report size
         shell: bash
         run: |
