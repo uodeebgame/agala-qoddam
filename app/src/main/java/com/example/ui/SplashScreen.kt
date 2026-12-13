@@ -59,7 +59,8 @@ import com.egyphs.agalaqoddam.ui.theme.AgalaPrimary
 @Composable
 fun TwoStageSplashScreen(
     stage: AppScreen,
-    onTapAdvance: () -> Unit
+    onTapAdvance: () -> Unit,
+    onStageShown: (AppScreen) -> Unit
 ) {
     val interactionSource = remember { MutableInteractionSource() }
 
@@ -73,6 +74,9 @@ fun TwoStageSplashScreen(
     ) { activeStage ->
         when (activeStage) {
             AppScreen.SPLASH_STUDIO -> {
+                // The hold timer starts here, on the stage's first composition, so a slow cold
+                // start no longer eats the studio splash before anyone sees it.
+                LaunchedEffect(Unit) { onStageShown(AppScreen.SPLASH_STUDIO) }
                 val logoAlpha = remember { Animatable(0f) }
                 val logoScale = remember { Animatable(0.90f) }
                 LaunchedEffect(Unit) {
@@ -106,7 +110,9 @@ fun TwoStageSplashScreen(
                         .testTag("splash_studio_stage"),
                     contentAlignment = Alignment.Center
                 ) {
-                    val emblemSize = min(maxWidth * 0.56f, maxHeight * 0.34f).coerceIn(150.dp, 250.dp)
+                    // The logo PNG is trimmed to its ink, so a bigger box now fills with the
+                    // lockup itself instead of transparent margin.
+                    val emblemSize = min(maxWidth * 0.66f, maxHeight * 0.38f).coerceIn(170.dp, 300.dp)
                     Column(
                         modifier = Modifier
                             .widthIn(max = 420.dp)
@@ -139,6 +145,7 @@ fun TwoStageSplashScreen(
             }
 
             else -> {
+                LaunchedEffect(Unit) { onStageShown(AppScreen.SPLASH_GAME) }
                 val gameAlpha = remember { Animatable(0f) }
                 val gameScale = remember { Animatable(0.88f) }
                 LaunchedEffect(Unit) {
