@@ -35,7 +35,7 @@ android {
       requireNotNull(raw.toIntOrNull()?.takeIf { it in 1..2_100_000_000 }) {
         "PLAY_VERSION_CODE must be a positive integer no higher than 2100000000"
       }
-    } ?: 3
+    } ?: 4
     versionName = "1.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -71,10 +71,9 @@ android {
   buildTypes {
     release {
       isCrunchPngs = false
-      // R8 must run on release: Android vitals flagged this app for 0% obfuscation
-      // with minifyEnabled = false (total uncompressed DEX 53.7 MB).
-      isMinifyEnabled = true
-      isShrinkResources = true
+      // Disable both shrinkers for the internal launch-crash isolation build.
+      isMinifyEnabled = false
+      isShrinkResources = false
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
       // Do not remove or modify this signingConfig assignment. It is necessary for Android apps in
       // AI Studio.
