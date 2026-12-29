@@ -1,0 +1,67 @@
+{
+  "project_info": {
+    "project_number": "507684212656",
+    "project_id": "egyphs-games",
+    "storage_bucket": "egyphs-games.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:507684212656:android:36b1dc422c0527fcf99075",
+        "android_client_info": {
+          "package_name": "com.egyphs.agalaqoddam"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDO-6LqKdZO3MzoPgZKLOU5Kqb1JbCOSjk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:507684212656:android:e2cd1ad25f195bf7f99075",
+        "android_client_info": {
+          "package_name": "com.egyphs.tvrescue.ynvecd"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDO-6LqKdZO3MzoPgZKLOU5Kqb1JbCOSjk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:507684212656:android:00739a2504e81fe8f99075",
+        "android_client_info": {
+          "package_name": "com.egyphs.webtopia.qrcmrm"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDO-6LqKdZO3MzoPgZKLOU5Kqb1JbCOSjk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
